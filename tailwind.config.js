@@ -4,16 +4,20 @@ export default {
   theme: {
     extend: {
       colors: {
-        paper: '#FAFAFA',
-        ink: '#111111',
-        mute: '#6B6B6B',
-        line: '#E4E4E4',
-        accent: '#2447F5',
+        night: '#0B0B1A',
+        panel: '#16162B',
+        panel2: '#222247',
+        cream: '#F4F1DE',
+        coin: '#FFD93B',
+        cyan: '#3DE8FF',
+        pink: '#FF4D8D',
+        lime: '#5CFF7A',
+        muted: '#9A9AC4',
       },
       fontFamily: {
-        sans: ['Inter', 'Noto Sans JP', 'system-ui', 'sans-serif'],
-        display: ['Space Grotesk', 'Noto Sans JP', 'sans-serif'],
-        mono: ['JetBrains Mono', 'monospace'],
+        sans: ['Noto Sans JP', 'system-ui', 'sans-serif'],
+        px: ['"Press Start 2P"', 'DotGothic16', 'monospace'],
+        dot: ['DotGothic16', 'Noto Sans JP', 'monospace'],
       },
     },
   },

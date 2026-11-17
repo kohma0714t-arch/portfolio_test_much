@@ -4,31 +4,41 @@
 
 @layer base {
   html {
-    background-color: #FAFAFA;
+    background-color: #0B0B1A;
     scroll-behavior: smooth;
   }
 
   body {
-    background-color: #FAFAFA;
-    color: #111111;
-    font-family: 'Inter', 'Noto Sans JP', system-ui, sans-serif;
+    color: #F4F1DE;
+    font-family: 'Noto Sans JP', system-ui, sans-serif;
     line-height: 1.9;
-    -webkit-font-smoothing: antialiased;
+    background-color: #0B0B1A;
+    background-image:
+      radial-gradient(#ffffff 1px, transparent 1.5px),
+      radial-gradient(#3DE8FF 1px, transparent 1.5px);
+    background-size: 180px 180px, 310px 310px;
+    background-position: 0 0, 90px 120px;
+    animation: drift 90s linear infinite;
+  }
+
+  @keyframes drift {
+    to { background-position: -180px 180px, -220px 430px; }
   }
 
   ::selection {
-    background: #2447F5;
-    color: #fff;
+    background: #FFD93B;
+    color: #0B0B1A;
   }
 
   :focus-visible {
-    outline: 2px solid #2447F5;
-    outline-offset: 3px;
+    outline: 4px solid #3DE8FF;
+    outline-offset: 2px;
   }
 
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after {
       animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
       transition-duration: 0.01ms !important;
       scroll-behavior: auto !important;
     }
@@ -37,16 +47,62 @@
 
 @layer components {
   .wrap {
-    @apply mx-auto w-full max-w-[1200px] px-6 sm:px-10;
+    @apply mx-auto w-full max-w-[1100px] px-5 sm:px-8;
   }
-  .label {
-    @apply font-mono text-[11px] uppercase tracking-[0.18em] text-mute;
+  .px-box {
+    @apply bg-panel border-4 border-cream;
+    box-shadow: 6px 6px 0 0 #000;
   }
-  .h-display {
-    @apply font-display font-semibold tracking-[-0.03em] leading-[1.05];
+  .px-box-y {
+    @apply bg-panel border-4 border-coin;
+    box-shadow: 6px 6px 0 0 #000;
   }
-  .link-u {
-    @apply border-b border-ink/30 pb-0.5 transition-colors hover:border-accent hover:text-accent;
+  .px-btn {
+    @apply inline-flex items-center gap-3 bg-coin text-night font-px text-[11px] sm:text-xs px-5 py-4 border-4 border-night cursor-pointer select-none transition-transform;
+    box-shadow: 4px 4px 0 0 #000;
+    line-height: 1;
+  }
+  .px-btn:hover { transform: translate(2px, 2px); box-shadow: 2px 2px 0 0 #000; background-color: #fff08a; }
+  .px-btn:active { transform: translate(4px, 4px); box-shadow: 0 0 0 0 #000; }
+  .px-btn-ghost {
+    @apply bg-panel text-cream border-cream;
+  }
+  .px-btn-ghost:hover { background-color: #222247; color: #FFD93B; }
+  .px-label {
+    @apply font-px text-[10px] sm:text-[11px] tracking-wider uppercase;
+    line-height: 1.6;
+  }
+  .px-title {
+    @apply font-px text-cream;
+    line-height: 1.35;
+    text-shadow: 4px 4px 0 #000;
+  }
+  .blink { animation: blink 1s steps(2, start) infinite; }
+  @keyframes blink { to { visibility: hidden; } }
+
+  .bob { animation: bob 1.2s steps(4) infinite; }
+  @keyframes bob { 50% { transform: translateY(-6px); } }
+
+  .cheat-rainbow {
+    animation: rainbow 1.2s steps(6) infinite;
+  }
+  @keyframes rainbow {
+    0% { color: #FF4D8D; } 20% { color: #FFD93B; } 40% { color: #5CFF7A; }
+    60% { color: #3DE8FF; } 80% { color: #B58CFF; } 100% { color: #FF4D8D; }
+  }
+
+  .scanlines {
+    background:
+      repeating-linear-gradient(to bottom, rgba(0,0,0,0.0) 0, rgba(0,0,0,0.0) 2px, rgba(0,0,0,0.22) 3px, rgba(0,0,0,0.0) 4px),
+      radial-gradient(ellipse at center, rgba(0,0,0,0) 55%, rgba(0,0,0,0.55) 100%);
+    animation: flicker 5s steps(1) infinite;
+  }
+  @keyframes flicker {
+    0%, 92%, 100% { opacity: 1; } 93% { opacity: 0.85; } 95% { opacity: 1; } 97% { opacity: 0.9; }
   }
 }
 
+@layer components {
+  .blink-once { animation: pop 0.3s steps(3) 1; }
+  @keyframes pop { from { transform: translate(-50%, 24px); opacity: 0; } to { transform: translate(-50%, 0); opacity: 1; } }
+}

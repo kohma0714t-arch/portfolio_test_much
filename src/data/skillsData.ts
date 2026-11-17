@@ -42,13 +42,13 @@ export const techSkillsData: (SkillItem & { icon: any })[] = [
     icon: Smartphone,
   },
   {
-    name: 'Tailwind CSS',
-    category: 'frontend',
-    level: 'メイン主力（熟練）',
-    experience: '2+ 年',
-    description: 'ユーティリティファーストでの高速スタイリングと、デザイントークンを活用した一貫性のあるデザインシステム構築。',
-    useCases: ['ポートフォリオサイトのネオブルータリズムUI', 'Webアプリプロトタイプ'],
-    icon: Code2,
+    name: 'Antigravity IDE',
+    category: 'tool',
+    level: '',
+    experience: '',
+    description: '自作skillsを用いたハーネスエンジニアリングで、アプリケーション・サイトを自律的に開発。',
+    useCases: ['ポートフォリオサイトの設計・実装', 'アプリケーション開発の自律化'],
+    icon: Bot,
   },
   {
     name: 'Git / GitHub',
@@ -142,3 +142,5 @@ export const workflowDetailedSteps = [
     ],
   },
 ];
+
+

@@ -1,18 +1,11 @@
 import React from 'react';
 import { worksData } from '../data/worksData';
-import { WorkRow } from '../components/WorkRow';
+import { StageList } from '../components/StageCard';
 
 export const WorksPage: React.FC = () => (
-  <section className="wrap pt-16 sm:pt-24">
-    <p className="label mb-6">Works — {String(worksData.length).padStart(2, '0')}</p>
-    <h1 className="h-display text-[clamp(3rem,10vw,9rem)] mb-16 sm:mb-24">
-      Works<span className="text-accent">.</span>
-    </h1>
-    <div className="border-b border-line">
-      {worksData.map((w) => (
-        <WorkRow key={w.id} work={w} />
-      ))}
-    </div>
+  <section className="wrap pt-12 sm:pt-20">
+    <p className="px-label text-cyan mb-6">&#9654; SELECT YOUR STAGE</p>
+    <h1 className="px-title mb-12 text-[clamp(1.75rem,8vw,4.5rem)] text-coin">STAGE SELECT</h1>
+    <StageList works={worksData} />
   </section>
 );
-

@@ -1,60 +1,75 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { ArrowRight } from 'lucide-react';
 import { worksData } from '../data/worksData';
-import { WorkRow } from '../components/WorkRow';
-import { Reveal } from '../components/Reveal';
+import { StageList } from '../components/StageCard';
+import { JumpGame } from '../components/JumpGame';
+import { Typewriter } from '../components/Typewriter';
+import { Reveal, stepEase } from '../components/Reveal';
 import { SectionLabel } from '../components/SectionLabel';
 
-const lines = ['Building mobile', '& web apps,', 'one idea at a time.'];
+const TITLE = 'KOMA';
+const LETTER_COLORS = ['text-coin', 'text-cyan', 'text-pink', 'text-lime'];
 
 export const HomePage: React.FC = () => (
   <>
-    <section className="wrap pt-20 sm:pt-32 pb-24 sm:pb-40">
-      <p className="label mb-10">koma — Student Engineer / Portfolio 2026</p>
-      <h1 className="h-display text-[clamp(2.75rem,9vw,8rem)]">
-        {lines.map((line, i) => (
-          <span key={line} className="block overflow-hidden pb-[0.08em]">
+    <section className="wrap pt-12 sm:pt-20 pb-16">
+      <p className="px-label text-cyan mb-8">&#9654; 1 PLAYER / PORTFOLIO 2026</p>
+
+      <h1 aria-label="KOMA PORTFOLIO">
+        <span className="flex" aria-hidden>
+          {TITLE.split('').map((ch, i) => (
             <motion.span
-              className="block"
-              initial={{ y: '105%' }}
-              animate={{ y: 0 }}
-              transition={{ duration: 0.9, delay: 0.15 + i * 0.12, ease: [0.22, 1, 0.36, 1] }}
+              key={i}
+              className={`px-title text-[clamp(3.25rem,17vw,9.5rem)] ${LETTER_COLORS[i % LETTER_COLORS.length]}`}
+              initial={{ y: -120, opacity: 0 }}
+              animate={{ y: 0, opacity: 1 }}
+              transition={{ duration: 0.5, delay: 0.1 + i * 0.12, ease: stepEase }}
             >
-              {i === lines.length - 1 ? (
-                <>
-                  one idea at a <span className="text-accent">time.</span>
-                </>
-              ) : (
-                line
-              )}
+              {ch}
             </motion.span>
-          </span>
-        ))}
+          ))}
+        </span>
+        <span className="px-title mt-3 block text-[clamp(1rem,5vw,2.25rem)]" aria-hidden>
+          PORTFOLIO
+        </span>
       </h1>
 
-      <div className="mt-14 sm:mt-20 grid grid-cols-12 gap-6">
-        <Reveal delay={0.6} className="col-span-12 sm:col-span-6 sm:col-start-7">
-          <p className="text-base text-ink/80">
-            情報工学を学ぶ大学生エンジニアです。React Native / Expo / TypeScript を軸に、
-            日常の「不便」を起点としたモバイル・Webアプリを企画から実装まで一人で形にしています。
+      <Reveal delay={0.5}>
+        <div className="px-box mt-10 max-w-2xl p-5 sm:p-6">
+          <p className="px-label text-coin mb-3">KOMA</p>
+          <p className="min-h-[5.5rem] font-dot text-lg leading-relaxed sm:text-xl">
+            <Typewriter text="ようこそ！ 情報工学を学ぶ学生エンジニア koma のポートフォリオへ。まずは作品ステージを選んで、冒険を始めよう。" />
           </p>
-          <Link to="/about" className="link-u mt-8 inline-flex items-center gap-2 text-sm">
-            About me <ArrowRight size={14} />
+        </div>
+
+        <div className="mt-8 flex flex-col gap-5 sm:flex-row">
+          <a
+            href="#stages"
+            className="px-btn"
+            onClick={(e) => {
+              e.preventDefault();
+              document.getElementById('stages')?.scrollIntoView({ behavior: 'smooth' });
+            }}
+          >
+            &#9654; STAGE SELECT
+          </a>
+          <Link to="/about" className="px-btn px-btn-ghost">
+            &#9654; STATUS
           </Link>
-        </Reveal>
-      </div>
+        </div>
+      </Reveal>
     </section>
 
-    <section className="wrap">
-      <SectionLabel no="01" title="Selected Works" />
-      <div className="border-b border-line">
-        {worksData.map((w) => (
-          <WorkRow key={w.id} work={w} />
-        ))}
-      </div>
+    <section className="wrap pb-20">
+      <Reveal>
+        <JumpGame />
+      </Reveal>
+    </section>
+
+    <section id="stages" className="wrap scroll-mt-20">
+      <SectionLabel no="1P" title="STAGE SELECT" />
+      <StageList works={worksData} />
     </section>
   </>
 );
-

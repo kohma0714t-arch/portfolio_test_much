@@ -1,199 +1,142 @@
 import React from 'react';
-import { Link } from 'react-router-dom';
-import { ArrowRight, Compass } from 'lucide-react';
-import { getAssetUrl } from '../utils/assets';
+import { ArrowUpRight } from 'lucide-react';
 import { coreValues, timelineData } from '../data/aboutData';
-import { Breadcrumb } from '../components/Breadcrumb';
+import { techSkillsData, workflowDetailedSteps } from '../data/skillsData';
+import { achievementsData } from '../data/achievementsData';
+import { Reveal } from '../components/Reveal';
+import { SectionLabel } from '../components/SectionLabel';
+import { getAssetUrl } from '../utils/assets';
 
-export const AboutPage: React.FC = () => {
-  return (
-    <div className="min-h-screen bg-cream text-ink">
-      <Breadcrumb items={[{ label: 'ABOUT' }]} />
+const clean = (s: string) => s.replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu, '').trim();
 
-      <main className="max-w-[1200px] mx-auto px-5 sm:px-8 py-8">
-        {/* Header Hero */}
-        <div className="mb-12">
-          <div className="flex items-center gap-3 mb-4">
-            <span className="text-xs font-mono tracking-[0.2em] text-pop-blue font-semibold">02</span>
-            <span className="w-8 h-px bg-pop-blue" />
-            <span className="text-xs font-mono tracking-[0.2em] text-ink-muted uppercase">About Profile</span>
-          </div>
-          <h1 className="text-3xl sm:text-5xl font-display font-extrabold text-ink tracking-tight mb-4">
-            プロフィール・開発理念
-          </h1>
-          <p className="text-base sm:text-lg text-ink-secondary max-w-2xl leading-relaxed">
-            情報工学を学ぶ現役大学生エンジニア。React Native / TypeScript を軸に、AIを相棒とした高速かつ手触りの良いプロダクト作りを追求しています。
+export const AboutPage: React.FC = () => (
+  <div className="wrap pt-16 sm:pt-24">
+    <p className="label mb-6">About</p>
+    <h1 className="h-display text-[clamp(3rem,10vw,9rem)] mb-16 sm:mb-24">
+      About<span className="text-accent">.</span>
+    </h1>
+
+    {/* Intro */}
+    <Reveal>
+      <div className="grid grid-cols-12 gap-8 mb-28 sm:mb-40">
+        <div className="col-span-12 sm:col-span-4">
+          <img
+            src={getAssetUrl('/images/MyImage.png')}
+            alt="koma"
+            className="w-full max-w-[320px] aspect-square object-cover grayscale hover:grayscale-0 transition-[filter] duration-700"
+          />
+        </div>
+        <div className="col-span-12 sm:col-span-8 space-y-5 text-[15px] text-ink/85">
+          <p className="text-2xl sm:text-3xl font-medium leading-snug text-ink">
+            つくるを楽しむ、学生エンジニア。
+          </p>
+          <p>
+            情報工学を専攻する大学生。日常の不便や違和感を起点に、React Native / Expo / TypeScript で
+            モバイル・Webアプリを企画・設計・実装しています。
+          </p>
+          <p>
+            AIを開発パートナーとして活用しながら、触れたときの心地よさや見やすさといったUI/UXの細部にこだわります。
           </p>
         </div>
+      </div>
+    </Reveal>
 
-        {/* Profile Card & Bio Section */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 mb-16 items-start">
-          {/* Left: Image & Quick Stats */}
-          <div className="lg:col-span-5 space-y-6">
-            <div className="card-brutal bg-white p-4">
-              <div className="aspect-[4/3] overflow-hidden bg-cream border-2 border-ink mb-4">
-                <img
-                  src={getAssetUrl('/images/MyImage.png')}
-                  alt="koma"
-                  className="w-full h-full object-cover"
-                />
-              </div>
-              <div className="p-2">
-                <h2 className="text-2xl font-display font-bold text-ink">koma</h2>
-                <p className="text-xs font-mono text-pop-blue font-bold uppercase mb-4">
-                  Student Engineer & Frontend Developer
-                </p>
+    {/* Values */}
+    <section className="mb-28 sm:mb-40">
+      <SectionLabel no="01" title="Values" />
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-10">
+        {coreValues.map((v, i) => (
+          <Reveal key={v.title} delay={i * 0.08}>
+            <p className="font-mono text-xs text-accent mb-4">{String(i + 1).padStart(2, '0')}</p>
+            <h3 className="h-display text-2xl">{v.title}</h3>
+            <p className="mt-1 text-sm font-medium">{v.subtitle}</p>
+            <p className="mt-4 text-sm text-mute">{v.description}</p>
+          </Reveal>
+        ))}
+      </div>
+    </section>
 
-                <div className="space-y-2 text-xs border-t border-ink/10 pt-3 text-ink-secondary">
-                  <div className="flex justify-between py-1 border-b border-ink/5">
-                    <span className="text-ink-muted">所属</span>
-                    <span className="font-medium text-ink">情報工学部 大学生</span>
-                  </div>
-                  <div className="flex justify-between py-1 border-b border-ink/5">
-                    <span className="text-ink-muted">主な技術</span>
-                    <span className="font-medium text-ink">React Native / TS / Expo</span>
-                  </div>
-                  <div className="flex justify-between py-1 border-b border-ink/5">
-                    <span className="text-ink-muted">開発スタイル</span>
-                    <span className="font-medium text-ink">AI-Native Fast Crafting</span>
-                  </div>
-                  <div className="flex justify-between py-1">
-                    <span className="text-ink-muted">関心領域</span>
-                    <span className="font-medium text-ink">UI/UX, モバイル, 個人開発</span>
-                  </div>
+    {/* Skills */}
+    <section className="mb-28 sm:mb-40">
+      <SectionLabel no="02" title="Skills" />
+      <div className="border-b border-line">
+        {techSkillsData.map((s) => (
+          <Reveal key={s.name}>
+            <div className="grid grid-cols-12 gap-x-6 gap-y-2 border-t border-line py-6 hover:bg-ink/[0.02] transition-colors">
+              <h3 className="col-span-12 sm:col-span-4 font-display text-xl font-semibold">{s.name}</h3>
+              <p className="col-span-8 sm:col-span-3 font-mono text-xs text-mute pt-1.5">{s.level}</p>
+              <p className="col-span-4 sm:col-span-1 font-mono text-xs text-accent pt-1.5">{s.experience}</p>
+              <p className="col-span-12 sm:col-span-4 text-sm text-mute">{s.description}</p>
+            </div>
+          </Reveal>
+        ))}
+      </div>
+    </section>
+
+    {/* Achievements */}
+    <section className="mb-28 sm:mb-40">
+      <SectionLabel no="03" title="Achievements" />
+      {achievementsData.map((a) => (
+        <Reveal key={a.id}>
+          <div className="grid grid-cols-12 gap-x-6 gap-y-4 border-t border-line py-10">
+            <p className="col-span-12 sm:col-span-3 font-mono text-xs text-mute">{a.date}</p>
+            <div className="col-span-12 sm:col-span-9">
+              <p className="label !text-accent mb-3">{clean(a.award)}</p>
+              <h3 className="h-display text-2xl sm:text-4xl leading-tight">{clean(a.title)}</h3>
+              <p className="mt-2 text-sm text-mute">{a.team}</p>
+              <p className="mt-5 text-[15px] text-ink/85">{a.description}</p>
+              <p className="mt-4 text-sm"><span className="label mr-3">Role</span>{a.role}</p>
+              {a.photos.length > 0 && (
+                <div className="mt-8 grid grid-cols-2 gap-4">
+                  {a.photos.slice(0, 2).map((p) => (
+                    <img key={p.src} src={p.src} alt={p.alt} loading="lazy" className="w-full aspect-[4/3] object-cover" />
+                  ))}
                 </div>
-              </div>
-            </div>
-
-            {/* Quick Quote */}
-            <div className="card-brutal bg-pop-blue text-white p-6 shadow-[6px_6px_0_0_#1A1A2E]">
-              <span className="text-[10px] font-mono tracking-widest uppercase block mb-2 opacity-80">
-                MY MOTTO
-              </span>
-              <p className="text-base sm:text-lg font-display font-bold leading-snug">
-                「小さく素早く作り、動かしながら磨き上げる。」
-              </p>
+              )}
+              {a.externalLink && (
+                <a href={a.externalLink} target="_blank" rel="noopener noreferrer" className="link-u mt-6 inline-flex items-center gap-1 text-sm">
+                  {a.linkText ?? 'Link'} <ArrowUpRight size={14} />
+                </a>
+              )}
             </div>
           </div>
+        </Reveal>
+      ))}
+      <div className="border-t border-line" />
+    </section>
 
-          {/* Right: Detailed Story */}
-          <div className="lg:col-span-7 space-y-8">
-            <section className="card-brutal bg-white p-6 sm:p-8">
-              <div className="flex items-center gap-2 mb-4 text-xs font-mono tracking-widest text-ink-muted uppercase">
-                <Compass size={14} className="text-pop-blue" />
-                <span>MY STORY & MISSION</span>
-              </div>
-              <h3 className="text-2xl font-display font-bold text-ink mb-4">
-                「日常の不便」をコードで解きほぐす
-              </h3>
-              <div className="space-y-4 text-sm sm:text-base text-ink-secondary leading-relaxed">
-                <p>
-                  大学で情報工学の基礎（アルゴリズムやコンピュータサイエンス）を学ぶ中で、「学んだ知識をすぐに自分の手で形にして、誰かに届ける面白さ」に目覚めました。
-                </p>
-                <p>
-                  スマートフォンの画面は、現代の私たちが1日に何百回も触れる最も身近なインターフェースです。だからこそ、React Native / Expo を用いたモバイルアプリ開発に没頭し、起動速度、指先のタッチ反応、画面遷移の心地よさにこだわって個人開発を行っています。
-                </p>
-                <p>
-                  さらに最新の生成AIツール群を単なるコード生成としてではなく「高速な思考のパートナー」としてワークフローに組み込むことで、個人開発でありながらチーム開発に匹敵するスピード感でプロダクトを世に送り出しています。
-                </p>
-              </div>
-            </section>
-
-            {/* Core Values */}
-            <div>
-              <h3 className="text-xl font-display font-bold text-ink mb-4">
-                大切にしている3つの価値観
-              </h3>
-              <div className="space-y-4">
-                {coreValues.map((val, idx) => (
-                  <div
-                    key={idx}
-                    className="card-brutal bg-white p-5 border-2 border-ink hover:translate-x-[2px] hover:translate-y-[2px] transition-all"
-                  >
-                    <div className="flex items-center justify-between mb-2">
-                      <span className="text-xs font-mono font-bold uppercase tracking-wider text-pop-blue">
-                        0{idx + 1}. {val.title}
-                      </span>
-                      <span className="text-xs font-bold text-ink-muted">{val.subtitle}</span>
-                    </div>
-                    <p className="text-sm text-ink-secondary leading-relaxed">
-                      {val.description}
-                    </p>
-                  </div>
-                ))}
-              </div>
+    {/* Timeline */}
+    <section className="mb-28 sm:mb-40">
+      <SectionLabel no="04" title="Timeline" />
+      {timelineData.map((t) => (
+        <Reveal key={t.period + t.title}>
+          <div className="grid grid-cols-12 gap-x-6 gap-y-2 border-t border-line py-7">
+            <p className="col-span-12 sm:col-span-3 font-mono text-xs text-mute">{t.period}</p>
+            <div className="col-span-12 sm:col-span-9">
+              <h3 className="font-semibold">{clean(t.title)}</h3>
+              <p className="text-sm text-mute">{t.subtitle}</p>
+              <p className="mt-2 text-sm text-ink/80">{t.description}</p>
             </div>
           </div>
-        </div>
+        </Reveal>
+      ))}
+    </section>
 
-        {/* Timeline Section */}
-        <section className="mb-16">
-          <div className="mb-8">
-            <div className="flex items-center gap-3 mb-2">
-              <span className="text-xs font-mono tracking-[0.2em] text-pop-orange font-semibold">HISTORY</span>
-              <span className="w-8 h-px bg-pop-orange" />
-              <span className="text-xs font-mono tracking-[0.2em] text-ink-muted uppercase">Timeline</span>
+    {/* Process */}
+    <section>
+      <SectionLabel no="05" title="Process" />
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-12">
+        {workflowDetailedSteps.map((s) => (
+          <Reveal key={s.step}>
+            <div className="border-t border-line py-7">
+              <p className="font-mono text-xs text-accent mb-3">{s.step}</p>
+              <h3 className="font-display text-xl font-semibold">{s.title}</h3>
+              <p className="text-sm text-mute mt-1">{s.subtitle}</p>
             </div>
-            <h2 className="text-2xl sm:text-3xl font-display font-bold text-ink">
-              これまでの歩み
-            </h2>
-          </div>
+          </Reveal>
+        ))}
+      </div>
+    </section>
+  </div>
+);
 
-          <div className="card-brutal bg-white p-6 sm:p-10">
-            <div className="relative border-l-2 border-ink/20 ml-4 sm:ml-6 pl-6 sm:pl-8 space-y-10">
-              {timelineData.map((item, idx) => (
-                <div key={idx} className="relative group">
-                  {/* Timeline bullet */}
-                  <div className="absolute -left-[31px] sm:-left-[39px] top-1.5 w-4 h-4 rounded-full bg-cream border-2 border-ink group-hover:bg-pop-blue transition-colors" />
-
-                  <div className="flex flex-wrap items-center gap-2 mb-1">
-                    <span className="text-xs font-mono font-bold text-pop-blue px-2 py-0.5 bg-pop-blue/10 border border-pop-blue/30">
-                      {item.period}
-                    </span>
-                    {item.badge && (
-                      <span className="text-[10px] font-mono font-bold text-ink px-2 py-0.5 bg-ink/10">
-                        {item.badge}
-                      </span>
-                    )}
-                  </div>
-
-                  <h3 className="text-lg font-bold font-display text-ink mb-1">
-                    {item.title}
-                  </h3>
-                  <p className="text-xs font-semibold text-ink-muted mb-2">
-                    {item.subtitle}
-                  </p>
-                  <p className="text-sm text-ink-secondary leading-relaxed max-w-2xl">
-                    {item.description}
-                  </p>
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* Bottom CTA */}
-        <div className="card-brutal bg-white p-8 mb-12 flex flex-col sm:flex-row items-center justify-between gap-6">
-          <div>
-            <h3 className="text-xl font-display font-bold text-ink mb-1">
-              制作したアプリやスキルもご覧ください
-            </h3>
-            <p className="text-sm text-ink-secondary">
-              Study Stack や UniTime の詳細情報、使用スキル一覧を公開しています。
-            </p>
-          </div>
-          <div className="flex flex-wrap gap-3">
-            <Link to="/works" className="btn-secondary">
-              <span>実績一覧</span>
-              <ArrowRight size={15} />
-            </Link>
-            <Link to="/skills" className="btn-primary">
-              <span>スキル詳細</span>
-              <ArrowRight size={15} />
-            </Link>
-          </div>
-        </div>
-      </main>
-    </div>
-  );
-};

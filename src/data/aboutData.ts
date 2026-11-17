@@ -1,4 +1,4 @@
-import { TimelineItem } from '../types/portfolio';
+﻿import { TimelineItem } from '../types/portfolio';
 
 export const coreValues = [
   {
@@ -54,14 +54,15 @@ export const timelineData: TimelineItem[] = [
     subtitle: '生成AI Procthon 2026 チーム「岡山ゴミ箱探検隊」',
     description:
       'チーム開発ハッカソンに参加。迅速なUIプロトタイピングと実装を行い、アイデアと完成度が高く評価され優秀賞を受賞。',
-    badge: 'Award 🏆',
+    badge: 'Award',
   },
   {
     period: '2026.10',
-    title: 'ポートフォリオ v2 制作',
-    subtitle: 'ネオブルータリズム × 階層構造UI',
+    title: 'ポートフォリオ v3 制作',
+    subtitle: 'ミニマル × エディトリアルUI',
     description:
       '自身の開発ストーリーと制作物をより魅力的に伝えるため、階層構造を持つモダンなポートフォリオを構築。',
     badge: 'Current',
   },
 ];
+

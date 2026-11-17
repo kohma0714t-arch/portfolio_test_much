@@ -3,166 +3,50 @@
 @tailwind utilities;
 
 @layer base {
-  :root {
-    /* Colors */
-    --cream: #FAF6EE;
-    --ink: #1A1A2E;
-    --pop-blue: #3B82F6;
-    --pop-orange: #F97316;
-    --pop-mint: #34D399;
-    --muted: #94A3B8;
-    --card-bg: #FFFFFF;
-    --section-alt: #1A1A2E;
-
-    /* Typography */
-    --font-display: 'Space Grotesk', sans-serif;
-    --font-body: 'Inter', 'Noto Sans JP', sans-serif;
-    --font-mono: 'JetBrains Mono', monospace;
-
-    /* Shadows (Neo-Brutalism) */
-    --shadow-brutal: 6px 6px 0 0 var(--ink);
-    --shadow-brutal-hover: 3px 3px 0 0 var(--ink);
-
-    /* Border */
-    --border-brutal: 2px solid var(--ink);
-    --border-light: 1px solid rgba(26, 26, 46, 0.12);
-  }
-
   html {
+    background-color: #FAFAFA;
     scroll-behavior: smooth;
-    background-color: var(--cream);
   }
 
   body {
-    background-color: var(--cream);
-    color: var(--ink);
-    font-family: var(--font-body);
-    letter-spacing: -0.01em;
+    background-color: #FAFAFA;
+    color: #111111;
+    font-family: 'Inter', 'Noto Sans JP', system-ui, sans-serif;
+    line-height: 1.9;
+    -webkit-font-smoothing: antialiased;
   }
 
-  /* Scrollbar */
-  ::-webkit-scrollbar {
-    width: 6px;
+  ::selection {
+    background: #2447F5;
+    color: #fff;
   }
-  ::-webkit-scrollbar-track {
-    background: #f0ebe3;
+
+  :focus-visible {
+    outline: 2px solid #2447F5;
+    outline-offset: 3px;
   }
-  ::-webkit-scrollbar-thumb {
-    background: #c9c2b6;
-    border-radius: 9999px;
-  }
-  ::-webkit-scrollbar-thumb:hover {
-    background: #a39b8f;
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
   }
 }
 
 @layer components {
-  /* Neo-Brutalism Card */
-  .card-brutal {
-    background: var(--card-bg);
-    border: 2px solid var(--ink);
-    box-shadow: var(--shadow-brutal);
-    transition: all 0.2s ease;
+  .wrap {
+    @apply mx-auto w-full max-w-[1200px] px-6 sm:px-10;
   }
-  .card-brutal:hover {
-    box-shadow: var(--shadow-brutal-hover);
-    transform: translate(3px, 3px);
+  .label {
+    @apply font-mono text-[11px] uppercase tracking-[0.18em] text-mute;
   }
-
-  /* Neo-Brutalism Card (Blue accent) */
-  .card-brutal-blue {
-    background: var(--card-bg);
-    border: 2px solid var(--pop-blue);
-    box-shadow: 6px 6px 0 0 var(--pop-blue);
-    transition: all 0.2s ease;
+  .h-display {
+    @apply font-display font-semibold tracking-[-0.03em] leading-[1.05];
   }
-  .card-brutal-blue:hover {
-    box-shadow: 3px 3px 0 0 var(--pop-blue);
-    transform: translate(3px, 3px);
-  }
-
-  /* Section Header (arti-lab style) */
-  .section-header {
-    @apply mb-12 flex items-center gap-3;
-  }
-  .section-header .section-line {
-    @apply h-px flex-1 bg-ink/15;
-  }
-  .section-header .section-number {
-    @apply text-xs font-mono tracking-widest text-pop-blue font-semibold;
-  }
-
-  /* Stamp Badge (techguild style) */
-  .stamp-badge {
-    display: inline-block;
-    padding: 6px 16px;
-    font-size: 0.75rem;
-    font-weight: 700;
-    letter-spacing: 0.1em;
-    border: 2px solid var(--ink);
-    transform: rotate(-2deg);
-  }
-
-  /* Button styles */
-  .btn-primary {
-    @apply inline-flex items-center justify-center gap-2 px-6 py-3 text-sm font-bold;
-    background-color: var(--pop-blue);
-    color: white;
-    border: 2px solid var(--pop-blue);
-    transition: all 0.2s ease;
-  }
-  .btn-primary:hover {
-    background-color: #2563EB;
-    border-color: #2563EB;
-  }
-
-  .btn-secondary {
-    @apply inline-flex items-center justify-center gap-2 px-6 py-3 text-sm font-bold;
-    background-color: transparent;
-    color: var(--ink);
-    border: 2px solid var(--ink);
-    transition: all 0.2s ease;
-  }
-  .btn-secondary:hover {
-    background-color: var(--ink);
-    color: var(--cream);
-  }
-
-  /* Background texture text */
-  .text-texture {
-    position: absolute;
-    font-family: var(--font-display);
-    font-weight: 800;
-    white-space: nowrap;
-    color: var(--ink);
-    line-height: 1;
-    pointer-events: none;
-    user-select: none;
-  }
-
-  /* Focus ring */
-  .focus-ring {
-    transition: box-shadow 0.2s ease, border-color 0.2s ease;
-  }
-  .focus-ring:focus {
-    outline: none;
-    border-color: var(--pop-blue);
-    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15);
-  }
-
-  /* Modal overlay */
-  .modal-overlay {
-    background: rgba(26, 26, 46, 0.6);
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
-  }
-
-  /* Hide scrollbar for carousel */
-  .hide-scrollbar::-webkit-scrollbar {
-    display: none;
-  }
-  .hide-scrollbar {
-    -ms-overflow-style: none;
-    scrollbar-width: none;
+  .link-u {
+    @apply border-b border-ink/30 pb-0.5 transition-colors hover:border-accent hover:text-accent;
   }
 }
+

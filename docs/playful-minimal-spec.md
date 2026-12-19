@@ -185,3 +185,7 @@ Study Stack
 - **SNS リンク追加**: フッターの Contact セクションに X（`https://x.com/komaoaap`）へのリンクボタンを追加。
 - **ラベル・見出し表記統一**: ヘッダーナビ、フッターリンク、および各ページ大見出しを `Works` / `About me` / `Contact`（頭文字大文字）へ変更。
 - **Home 表記統一**: ヒーローボタンを `View Works` / `About me`、作品セクション見出しを `Works` へ変更。
+
+### デプロイ設定修正（2026-12-19 15:27）
+- `vite.config.ts` の固定 `base: '/portfolio-craft/'` を廃止し、`VITE_BASE_PATH` または `GITHUB_REPOSITORY` から自動で `/<リポジトリ名>/`（ローカル・未指定時は `/`）を解決する動的設定へ変更。
+- `.github/workflows/deploy.yml` の `Build` ステップで `VITE_BASE_PATH: /${{ github.event.repository.name }}/` を渡し、`playful-minimal` ブランチへのプッシュでも自動デプロイされるよう更新。

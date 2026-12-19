@@ -1,21 +1,30 @@
 import React, { useEffect, useRef } from 'react';
 
 const W = 640;
-const H = 200;
-const GROUND = 164;
+const H = 220;
+const GROUND = 178;
 const SCALE = 3;
-const PLAYER_X = 60;
+const PLAYER_X = 64;
 const PLAYER_SIZE = 10 * SCALE;
 const JUMP_V = -11.5;
 const GRAVITY = 0.62;
 
-const HEAD = ['...rrrr...', '..rrrrrr..', '..ssssss..', '..skssks..', '..ssssss..', '.bbbbbbbb.', 'sbbbbbbbbs', '.bbbbbbbb.'];
+const HEAD = [
+  '...rrrr...',
+  '..rrrrrr..',
+  '..ssssss..',
+  '..skssks..',
+  '..ssssss..',
+  '.bbbbbbbb.',
+  'sbbbbbbbbs',
+  '.bbbbbbbb.',
+];
 const LEGS_A = ['..bb..bb..', '..kk..kk..'];
 const LEGS_B = ['.bb....bb.', '.kk....kk.'];
 
 interface Obstacle { x: number; w: number; h: number }
 interface Coin { x: number; y: number }
-interface Star { x: number; y: number; s: number }
+interface Cloud { x: number; y: number; w: number }
 
 interface GameState {
   status: 'idle' | 'run' | 'over';
@@ -23,7 +32,7 @@ interface GameState {
   vy: number;
   obs: Obstacle[];
   coins: Coin[];
-  stars: Star[];
+  clouds: Cloud[];
   speed: number;
   dist: number;
   score: number;
@@ -48,7 +57,11 @@ const createState = (): GameState => ({
   vy: 0,
   obs: [],
   coins: [],
-  stars: Array.from({ length: 28 }, () => ({ x: rand(0, W), y: rand(8, GROUND - 40), s: Math.random() < 0.3 ? 4 : 2 })),
+  clouds: Array.from({ length: 6 }, (_, i) => ({
+    x: i * 120 + rand(0, 40),
+    y: rand(26, 86),
+    w: rand(34, 62),
+  })),
   speed: 5.2,
   dist: 0,
   score: 0,
@@ -57,12 +70,10 @@ const createState = (): GameState => ({
   hi: readHi(),
 });
 
-const isCheat = () => document.documentElement.dataset.cheat === 'on';
-
-const update = (s: GameState, dt: number) => {
-  for (const st of s.stars) {
-    st.x -= (s.status === 'run' ? s.speed * 0.15 : 0.15) * dt * st.s * 0.5;
-    if (st.x < -4) st.x = W + 4;
+const update = (s: GameState, dt: number, cheat: boolean) => {
+  for (const cl of s.clouds) {
+    cl.x -= (s.status === 'run' ? s.speed * 0.16 : 0.2) * dt;
+    if (cl.x + cl.w < -10) cl.x = W + 20;
   }
   if (s.status !== 'run') return;
 
@@ -98,12 +109,12 @@ const update = (s: GameState, dt: number) => {
   const pw = PLAYER_SIZE - 8;
 
   s.coins = s.coins.filter((c) => {
-    const hit = px < c.x + 12 && px + pw > c.x && py < c.y + 12 && py + pw > c.y;
+    const hit = px < c.x + 14 && px + pw > c.x && py < c.y + 14 && py + pw > c.y;
     if (hit) s.score += 50;
     return !hit;
   });
 
-  if (!isCheat()) {
+  if (!cheat) {
     for (const o of s.obs) {
       const ox = o.x + 2;
       const oy = GROUND - o.h + 2;
@@ -118,7 +129,6 @@ const update = (s: GameState, dt: number) => {
           } catch {
             /* ignore */
           }
-          window.dispatchEvent(new CustomEvent('koma-hiscore', { detail: final }));
         }
         break;
       }
@@ -126,7 +136,13 @@ const update = (s: GameState, dt: number) => {
   }
 };
 
-const drawSprite = (ctx: CanvasRenderingContext2D, rows: string[], x: number, y: number, pal: Record<string, string>) => {
+const drawSprite = (
+  ctx: CanvasRenderingContext2D,
+  rows: string[],
+  x: number,
+  y: number,
+  pal: Record<string, string>
+) => {
   rows.forEach((row, ry) => {
     for (let rx = 0; rx < row.length; rx++) {
       const c = row[rx];
@@ -137,75 +153,112 @@ const drawSprite = (ctx: CanvasRenderingContext2D, rows: string[], x: number, y:
   });
 };
 
-const text = (ctx: CanvasRenderingContext2D, str: string, x: number, y: number, color: string, size = 10, align: CanvasTextAlign = 'center') => {
-  ctx.font = `${size}px "Press Start 2P", monospace`;
+const drawText = (
+  ctx: CanvasRenderingContext2D,
+  str: string,
+  x: number,
+  y: number,
+  color: string,
+  size = 13,
+  align: CanvasTextAlign = 'center'
+) => {
+  ctx.font = `700 ${size}px "Bricolage Grotesque", "Noto Sans JP", sans-serif`;
   ctx.textAlign = align;
   ctx.fillStyle = color;
   ctx.fillText(str, x, y);
 };
 
-const draw = (ctx: CanvasRenderingContext2D, s: GameState, now: number) => {
-  const cheat = isCheat();
-  ctx.fillStyle = '#0F0F24';
+const draw = (ctx: CanvasRenderingContext2D, s: GameState, now: number, cheat: boolean) => {
+  ctx.fillStyle = '#FBF7EF';
   ctx.fillRect(0, 0, W, H);
 
-  for (const st of s.stars) {
-    ctx.fillStyle = st.s === 4 ? '#3DE8FF' : '#8A8AB5';
-    ctx.fillRect(Math.round(st.x), Math.round(st.y), st.s, st.s);
+  // Faint sketch-grid
+  ctx.strokeStyle = 'rgba(23, 22, 27, 0.06)';
+  ctx.lineWidth = 1;
+  const gridOffset = s.dist % 32;
+  for (let gx = -gridOffset; gx < W; gx += 32) {
+    ctx.beginPath();
+    ctx.moveTo(gx, 0);
+    ctx.lineTo(gx, GROUND);
+    ctx.stroke();
+  }
+  for (let gy = 32; gy < GROUND; gy += 32) {
+    ctx.beginPath();
+    ctx.moveTo(0, gy);
+    ctx.lineTo(W, gy);
+    ctx.stroke();
   }
 
-  ctx.fillStyle = '#F4F1DE';
-  ctx.fillRect(0, GROUND, W, 4);
-  ctx.fillStyle = '#222247';
-  const off = s.dist % 40;
-  for (let x = -off; x < W; x += 40) ctx.fillRect(x, GROUND + 14, 20, 4);
-  for (let x = -off * 0.5 + 20; x < W; x += 56) ctx.fillRect(x, GROUND + 28, 12, 4);
+  for (const cl of s.clouds) {
+    ctx.fillStyle = '#FFFFFF';
+    ctx.strokeStyle = '#17161B';
+    ctx.lineWidth = 2;
+    ctx.fillRect(Math.round(cl.x), Math.round(cl.y), cl.w, 16);
+    ctx.strokeRect(Math.round(cl.x), Math.round(cl.y), cl.w, 16);
+  }
 
+  // Ground
+  ctx.fillStyle = '#17161B';
+  ctx.fillRect(0, GROUND, W, 3);
+  ctx.fillStyle = 'rgba(23, 22, 27, 0.14)';
+  const off = s.dist % 44;
+  for (let x = -off; x < W; x += 44) ctx.fillRect(x, GROUND + 14, 18, 3);
+
+  // Obstacles (Tangerine blocks with ink outline)
   for (const o of s.obs) {
     const top = GROUND - o.h;
-    ctx.fillStyle = '#000';
-    ctx.fillRect(o.x - 2, top - 2, o.w + 4, o.h + 2);
-    ctx.fillStyle = '#FF4D8D';
+    ctx.fillStyle = '#17161B';
+    ctx.fillRect(o.x + 3, top + 3, o.w, o.h - 3);
+    ctx.fillStyle = '#FF6B2C';
     ctx.fillRect(o.x, top, o.w, o.h);
-    ctx.fillStyle = '#FF9BBD';
-    ctx.fillRect(o.x, top, o.w, 4);
-    ctx.fillStyle = '#B3224F';
-    ctx.fillRect(o.x + o.w - 4, top + 4, 4, o.h - 4);
+    ctx.strokeStyle = '#17161B';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(o.x, top, o.w, o.h);
   }
 
+  // Coins
   for (const c of s.coins) {
-    ctx.fillStyle = '#000';
-    ctx.fillRect(c.x - 2, c.y - 2, 16, 16);
-    ctx.fillStyle = '#FFD93B';
-    ctx.fillRect(c.x, c.y, 12, 12);
-    ctx.fillStyle = '#FFF08A';
-    ctx.fillRect(c.x + 2, c.y + 2, 4, 8);
+    ctx.fillStyle = '#2455FF';
+    ctx.fillRect(c.x, c.y, 14, 14);
+    ctx.strokeStyle = '#17161B';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(c.x, c.y, 14, 14);
+    ctx.fillStyle = '#FFFFFF';
+    ctx.fillRect(c.x + 3, c.y + 3, 4, 4);
   }
 
-  const capColor = cheat ? `hsl(${(now / 4) % 360}, 90%, 60%)` : '#FF4D8D';
+  // Player
+  const capColor = cheat ? `hsl(${(now / 4) % 360}, 90%, 55%)` : '#FF6B2C';
   const onGround = s.y >= GROUND - PLAYER_SIZE - 0.5;
   const stepFrame = Math.floor(s.dist / 14) % 2 === 0;
   const legs = s.status === 'run' && onGround && stepFrame ? LEGS_B : LEGS_A;
-  if (!(cheat && Math.floor(now / 90) % 2 === 0 && s.status === 'run')) {
-    drawSprite(ctx, [...HEAD, ...legs], PLAYER_X, s.y, { r: capColor, s: '#FFD9B0', k: '#111111', b: '#3DE8FF' });
-  }
+  drawSprite(ctx, [...HEAD, ...legs], PLAYER_X, s.y, {
+    r: capColor,
+    s: '#F5C9A6',
+    k: '#17161B',
+    b: '#2455FF',
+  });
 
-  text(ctx, `SCORE ${String(Math.floor(s.score)).padStart(5, '0')}`, 12, 22, '#F4F1DE', 9, 'left');
-  text(ctx, `HI ${String(s.hi).padStart(5, '0')}`, W - 12, 22, '#3DE8FF', 9, 'right');
-  if (cheat) text(ctx, 'CHEAT', W / 2, 22, '#FFD93B', 9);
+  drawText(ctx, `Score ${String(Math.floor(s.score)).padStart(4, '0')}`, 16, 26, '#17161B', 13, 'left');
+  drawText(ctx, `Best ${String(s.hi).padStart(4, '0')}`, W - 16, 26, '#2455FF', 13, 'right');
+  if (cheat) drawText(ctx, 'Invincible Mode', W / 2, 26, '#2455FF', 12);
 
   if (s.status === 'idle') {
-    if (Math.floor(now / 500) % 2 === 0) text(ctx, 'PRESS SPACE / CLICK / TAP', W / 2, 96, '#FFD93B', 12);
+    drawText(ctx, 'Space / クリック / タップでスタート', W / 2, 106, '#17161B', 15);
   } else if (s.status === 'over') {
-    text(ctx, 'GAME OVER', W / 2, 78, '#FF4D8D', 18);
-    if (Math.floor(now / 500) % 2 === 0) text(ctx, 'RETRY: SPACE / CLICK / TAP', W / 2, 108, '#F4F1DE', 9);
-    if (s.score >= 300) text(ctx, 'HINT: UP UP DOWN DOWN LEFT RIGHT LEFT RIGHT B A', W / 2, 134, '#5CFF7A', 7);
+    drawText(ctx, 'ゲームオーバー', W / 2, 86, '#17161B', 20);
+    drawText(ctx, 'もう一度あそぶ: Space / クリック', W / 2, 114, '#5E5A64', 13);
+    if (s.score >= 300) {
+      drawText(ctx, 'Hint: ↑↑↓↓←→←→ B A', W / 2, 142, '#2455FF', 12);
+    }
   }
 };
 
-export const JumpGame: React.FC = () => {
+export const JumpGame: React.FC<{ cheat?: boolean }> = ({ cheat = false }) => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const state = useRef<GameState>(createState());
+  const cheatRef = useRef(cheat);
+  cheatRef.current = cheat;
 
   const act = () => {
     const s = state.current;
@@ -231,35 +284,17 @@ export const JumpGame: React.FC = () => {
     const frame = (now: number) => {
       const dt = Math.min(2.5, (now - last) / 16.667);
       last = now;
-      update(state.current, dt);
-      draw(ctx, state.current, now);
+      update(state.current, dt, cheatRef.current);
+      draw(ctx, state.current, now, cheatRef.current);
       raf = requestAnimationFrame(frame);
     };
 
-    const io = new IntersectionObserver(([entry]) => {
-      if (entry.isIntersecting) {
-        if (!raf) {
-          last = performance.now();
-          raf = requestAnimationFrame(frame);
-        }
-      } else {
-        cancelAnimationFrame(raf);
-        raf = 0;
-      }
-    });
-    io.observe(canvas);
-    return () => {
-      io.disconnect();
-      cancelAnimationFrame(raf);
-    };
+    raf = requestAnimationFrame(frame);
+    return () => cancelAnimationFrame(raf);
   }, []);
 
   return (
-    <div className="px-box p-3 sm:p-4">
-      <div className="mb-3 flex items-center justify-between gap-3">
-        <p className="px-label text-lime">BONUS STAGE : JUMP!</p>
-        <p className="px-label hidden text-muted sm:block">COIN +50</p>
-      </div>
+    <div>
       <canvas
         ref={canvasRef}
         width={W}
@@ -277,13 +312,12 @@ export const JumpGame: React.FC = () => {
             act();
           }
         }}
-        className="block w-full cursor-pointer border-4 border-night"
-        style={{ imageRendering: 'pixelated', touchAction: 'manipulation' }}
+        className="block w-full cursor-pointer rounded-xl border-2 border-ink bg-paper"
+        style={{ touchAction: 'manipulation' }}
       />
-      <p className="mt-3 font-dot text-sm text-muted">
-        スペース / クリック / タップでジャンプ。障害物を避けてコインを集めよう。
+      <p className="mt-3 text-xs text-muted">
+        スペース / クリック / タップでジャンプします。青いブロックを取ると +50 点です。
       </p>
     </div>
   );
 };
-

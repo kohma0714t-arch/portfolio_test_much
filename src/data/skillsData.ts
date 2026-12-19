@@ -20,7 +20,7 @@ export const techSkillsData: (SkillItem & { icon: any })[] = [
     level: 'メイン主力（熟練）',
     experience: '2+ 年',
     description: '型安全性を徹底した堅牢なフロントエンド・モバイル開発を実践。GenericsやUtility Typesを適切に駆使した型設計が得意です。',
-    useCases: ['Study Stack・UniTimeの全コードベース', 'ポートフォリオサイト', 'ハッカソンでの迅速かつ型安全な開発'],
+    useCases: ['Stack・アストラル・クロニクルの全コードベース', 'ポートフォリオサイト', 'ハッカソンでの迅速かつ型安全な開発'],
     icon: Code2,
   },
   {
@@ -38,7 +38,7 @@ export const techSkillsData: (SkillItem & { icon: any })[] = [
     level: 'メイン主力（専門）',
     experience: '1.5+ 年',
     description: 'iOS/Android両対応のクロスプラットフォームアプリ開発。ネイティブAPI連携、アニメーション、オフライン永続化、EAS Buildに対応。',
-    useCases: ['Study Stack（単語カード学習アプリ）', 'UniTime（大学生向け時間割アプリ）'],
+    useCases: ['Stack（達成感・内省型タスク管理アプリ）'],
     icon: Smartphone,
   },
   {

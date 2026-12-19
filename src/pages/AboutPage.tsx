@@ -1,21 +1,21 @@
-﻿import React from 'react';
-import { motion } from 'framer-motion';
+import React, { useRef } from 'react';
+import { motion, useScroll, useTransform, useReducedMotion } from 'framer-motion';
 import { ArrowUpRight } from 'lucide-react';
 import { coreValues, timelineData } from '../data/aboutData';
 import { techSkillsData, workflowDetailedSteps } from '../data/skillsData';
 import { achievementsData } from '../data/achievementsData';
-import { Reveal, stepEase } from '../components/Reveal';
-import { SectionLabel } from '../components/SectionLabel';
+import { SectionHeading } from '../components/SectionHeading';
+import { SPRING_BOUNCE, SPRING_SOFT } from '../components/MotionPrimitives';
 import { getAssetUrl } from '../utils/assets';
 
-const clean = (s: string) => s.replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu, '').trim();
+const cleanEmoji = (s: string) => s.replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu, '').trim();
 
 const SKILL_LEVELS: Record<string, number> = {
   'TypeScript': 50,
   'React / Next.js': 50,
   'React Native / Expo': 50,
-  'Git / GitHub': 50,
   'Antigravity IDE': 60,
+  'Git / GitHub': 50,
   'Figma': 20,
   'C言語': 30,
   'Unity': 30,
@@ -23,167 +23,245 @@ const SKILL_LEVELS: Record<string, number> = {
 
 const levelOf = (name: string) => SKILL_LEVELS[name] ?? 30;
 
-const LevelBar: React.FC<{ level: number }> = ({ level }) => {
-  const filled = Math.round(level / 5);
+const VALUE_BAR_COLORS = ['bg-cobalt', 'bg-tangerine', 'bg-ink'];
+
+const RulerGauge: React.FC<{ level: number; highlight?: boolean }> = ({ level, highlight }) => {
+  const reduce = useReducedMotion();
   return (
-    <div className="flex gap-[3px] border-2 border-cream p-[3px]" aria-hidden>
-      {Array.from({ length: 20 }).map((_, i) => (
-        <motion.span
-          key={i}
-          className={`h-3 flex-1 ${i < filled ? 'bg-lime' : 'bg-panel2'}`}
-          initial={{ opacity: 0 }}
-          whileInView={{ opacity: 1 }}
-          viewport={{ once: true }}
-          transition={{ delay: i * 0.04, duration: 0.1, ease: stepEase }}
-        />
-      ))}
+    <div className="relative h-4 w-full overflow-hidden rounded-full border-2 border-ink bg-paper">
+      <motion.div
+        initial={{ width: reduce ? `${level}%` : '0%' }}
+        whileInView={{ width: `${level}%` }}
+        viewport={{ once: true, margin: '-20px' }}
+        transition={reduce ? { duration: 0.01 } : SPRING_SOFT}
+        className={`h-full border-r-2 border-ink ${highlight ? 'bg-tangerine' : 'bg-cobalt'}`}
+      />
+      <div className="pointer-events-none absolute inset-0 flex justify-evenly" aria-hidden>
+        <span className="h-full w-px bg-ink/20" />
+        <span className="h-full w-px bg-ink/20" />
+        <span className="h-full w-px bg-ink/20" />
+      </div>
     </div>
   );
 };
 
-export const AboutPage: React.FC = () => (
-  <div className="wrap pt-12 sm:pt-20">
-    <p className="px-label text-cyan mb-6">&#9654; PLAYER INFO</p>
-    <h1 className="px-title mb-12 text-[clamp(1.75rem,8vw,4.5rem)] text-coin">STATUS</h1>
+export const AboutPage: React.FC = () => {
+  const reduce = useReducedMotion();
+  const timelineRef = useRef<HTMLDivElement>(null);
+  const { scrollYProgress: timelineProgress } = useScroll({
+    target: timelineRef,
+    offset: ['start 80%', 'end 65%'],
+  });
+  const lineScaleY = useTransform(timelineProgress, [0, 1], [0, 1]);
 
-    {/* Character sheet */}
-    <Reveal>
-      <div className="px-box mb-20 grid grid-cols-1 gap-8 p-5 sm:grid-cols-12 sm:p-8">
-        <div className="sm:col-span-4">
-          <div className="border-4 border-coin bg-night p-2">
-            <img src={getAssetUrl('/images/MyImage.png')} alt="koma" className="aspect-square w-full object-cover" />
+  return (
+    <div className="wrap pt-12 sm:pt-20">
+      {/* Intro */}
+      <section className="mb-24 sm:mb-32">
+        <h1 className="h-1-craft text-ink mb-10 sm:mb-14">About me</h1>
+
+        <div className="grid grid-cols-1 items-center gap-10 md:grid-cols-12 md:gap-12">
+          <div className="md:col-span-4 flex justify-center md:justify-start">
+            <motion.div
+              initial={reduce ? false : { rotate: -2 }}
+              whileHover={{ rotate: 0, y: -4, scale: 1.02 }}
+              transition={SPRING_BOUNCE}
+              className="w-full max-w-[280px] overflow-hidden rounded-2xl border-2 border-ink bg-surface p-3 shadow-craft-lg"
+            >
+              <img
+                src={getAssetUrl('/images/MyImage.png')}
+                alt="komaのプロフィール写真"
+                className="aspect-square w-full rounded-xl object-cover"
+              />
+            </motion.div>
+          </div>
+
+          <div className="md:col-span-8 max-w-[60ch] space-y-5 text-base text-ink/90">
+            <p className="text-xl sm:text-2xl font-bold leading-snug text-ink">
+              つくるを楽しむ、工学部情報工学科の学生エンジニアです。
+            </p>
+            <p>
+              日常で感じた小さな不便や「これがあったら便利なのに」を起点に、React Native / Expo / TypeScript を使ったモバイル・Webアプリを企画から実装まで一人で形にしています。
+            </p>
+            <p>
+              AIを開発パートナーとして積極的に取り入れながらも、触れたときの気持ちよさや迷わないレイアウトといった手触りの部分には自分の目でこだわり抜いています。
+            </p>
           </div>
         </div>
-        <div className="sm:col-span-8">
-          <p className="px-label text-lime">NAME</p>
-          <p className="px-title mt-2 text-3xl">KOMA</p>
-          <dl className="mt-6 grid grid-cols-12 gap-y-3 text-[15px]">
-            <dt className="px-label col-span-4 text-cyan">CLASS</dt>
-            <dd className="col-span-8">Student Engineer</dd>
-            <dt className="px-label col-span-4 text-cyan">GUILD</dt>
-            <dd className="col-span-8">工学部 情報工学科</dd>
-            <dt className="px-label col-span-4 text-cyan">WEAPON</dt>
-            <dd className="col-span-8">React Native / Expo / TypeScript</dd>
-          </dl>
-          <p className="mt-6 text-[15px] text-cream/90">
-            日常の不便や違和感を起点に、モバイル・Webアプリを企画・設計・実装しています。AIを開発パートナーとして活用しながら、触れたときの心地よさや見やすさといったUI/UXの細部にこだわります。
-          </p>
-        </div>
-      </div>
-    </Reveal>
+      </section>
 
-    {/* Passive skills */}
-    <section className="mb-20">
-      <SectionLabel no="01" title="PASSIVE SKILLS" />
-      <div className="grid grid-cols-1 gap-6 sm:grid-cols-3">
-        {coreValues.map((v, i) => (
-          <Reveal key={v.title} delay={i * 0.08}>
-            <div className="px-box h-full p-5">
-              <p className="px-label text-coin">0{i + 1}</p>
-              <h3 className="px-label mt-3 text-cream leading-relaxed">{v.title}</h3>
-              <p className="mt-2 font-dot text-lg text-cyan">{v.subtitle}</p>
-              <p className="mt-3 text-sm text-cream/80">{v.description}</p>
-            </div>
-          </Reveal>
-        ))}
-      </div>
-    </section>
-
-    {/* Skills */}
-    <section className="mb-20">
-      <SectionLabel no="02" title="SKILL LEVELS" />
-      <div className="flex flex-col gap-5">
-        {techSkillsData.map((s) => {
-          const lv = levelOf(s.name);
-          return (
-            <Reveal key={s.name}>
-              <div className="px-box grid grid-cols-12 items-center gap-x-5 gap-y-3 p-4 sm:p-5">
-                <h3 className="px-label col-span-8 text-cream sm:col-span-4">{s.name}</h3>
-                <p className="px-label col-span-4 text-right text-coin sm:col-span-2 sm:text-left">LV {lv}</p>
-                <div className="col-span-12 sm:col-span-6">
-                  <LevelBar level={lv} />
+      {/* Values */}
+      <section className="mb-24 sm:mb-32">
+        <SectionHeading title="大切にしていること" />
+        <div className="divide-y divide-ink/15 border-y border-ink/15">
+          {coreValues.map((value, idx) => (
+            <div
+              key={value.title}
+              className="grid grid-cols-1 gap-4 py-8 sm:grid-cols-12 sm:items-start sm:gap-8"
+            >
+              <div className="sm:col-span-5 flex items-start gap-4">
+                <span className={`mt-1.5 h-10 w-2 shrink-0 rounded-full ${VALUE_BAR_COLORS[idx % VALUE_BAR_COLORS.length]}`} />
+                <div>
+                  <h3 className="h-3-craft text-ink">{value.subtitle}</h3>
+                  <p className="mt-1 text-sm font-medium text-muted">{value.title}</p>
                 </div>
-                <p className="col-span-12 text-sm text-cream/80">{s.description}</p>
               </div>
-            </Reveal>
-          );
-        })}
-      </div>
-    </section>
+              <p className="sm:col-span-7 max-w-[60ch] text-base text-ink/85">
+                {value.description}
+              </p>
+            </div>
+          ))}
+        </div>
+      </section>
 
-    {/* Trophies */}
-    <section className="mb-20">
-      <SectionLabel no="03" title="TROPHIES" />
-      <div className="flex flex-col gap-8">
-        {achievementsData.map((a) => (
-          <Reveal key={a.id}>
-            <div className="px-box-y p-5 sm:p-8">
-              <p className="px-label text-coin blink">NEW TROPHY!</p>
-              <p className="px-label mt-4 text-lime">{clean(a.award)}</p>
-              <h3 className="mt-3 font-dot text-2xl text-cream sm:text-3xl">{clean(a.title)}</h3>
-              <p className="mt-2 font-mono text-xs text-muted">{a.date} / {a.team}</p>
-              <p className="mt-5 text-[15px] text-cream/90">{a.description}</p>
-              <p className="mt-4 text-sm"><span className="px-label mr-3 text-cyan">ROLE</span>{a.role}</p>
-              {a.photos.length > 0 && (
-                <div className="mt-6 grid grid-cols-2 gap-4">
-                  {a.photos.slice(0, 2).map((p) => (
-                    <img key={p.src} src={p.src} alt={p.alt} loading="lazy" className="aspect-[4/3] w-full border-4 border-night object-cover" />
+      {/* Skills (8 items, no years, no proficiency labels) */}
+      <section className="mb-24 sm:mb-32">
+        <SectionHeading
+          title="技術スキル"
+          lead="普段の開発で使っている技術スタックと、現在の習熟度イメージです。"
+        />
+
+        <div className="divide-y divide-ink/15 border-y border-ink/15">
+          {techSkillsData.map((skill) => {
+            const lv = levelOf(skill.name);
+            const isTop = lv >= 60;
+            return (
+              <div
+                key={skill.name}
+                className="grid grid-cols-1 gap-4 py-6 sm:grid-cols-12 sm:items-center sm:gap-6"
+              >
+                <div className="sm:col-span-4 flex items-center justify-between sm:justify-start gap-3">
+                  <h3 className="font-display text-lg font-bold text-ink">{skill.name}</h3>
+                  <span
+                    className={`inline-block rounded-full border border-ink px-2.5 py-0.5 text-xs font-bold ${isTop ? 'bg-tangerine text-ink' : 'bg-surface text-ink'
+                      }`}
+                  >
+                    Lv.{lv}
+                  </span>
+                </div>
+
+                <div className="sm:col-span-3">
+                  <RulerGauge level={lv} highlight={isTop} />
+                </div>
+
+                <p className="sm:col-span-5 text-sm leading-relaxed text-muted max-w-[56ch]">
+                  {skill.description}
+                </p>
+              </div>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* Achievements */}
+      <section className="mb-24 sm:mb-32">
+        <SectionHeading title="実績・受賞" />
+        <div className="space-y-10">
+          {achievementsData.map((ach) => (
+            <div
+              key={ach.id}
+              className="rounded-2xl border-2 border-ink bg-surface p-6 sm:p-10 shadow-craft-lg"
+            >
+              <div className="flex flex-wrap items-center gap-3 mb-4">
+                <span className="inline-block rounded-full border-2 border-ink bg-tangerine px-3.5 py-0.5 text-xs font-bold text-ink">
+                  {cleanEmoji(ach.award)}
+                </span>
+                <span className="text-sm text-muted">{ach.date}</span>
+              </div>
+
+              <h3 className="h-2-craft text-ink">{cleanEmoji(ach.title)}</h3>
+              <p className="mt-2 text-sm font-medium text-muted">{ach.team} / {ach.role}</p>
+
+              <p className="mt-5 max-w-[62ch] text-base text-ink/90">{ach.description}</p>
+
+              {ach.photos.length > 0 && (
+                <div className="mt-8 grid grid-cols-1 gap-5 sm:grid-cols-2">
+                  {ach.photos.slice(0, 2).map((photo) => (
+                    <div key={photo.src} className="overflow-hidden rounded-xl border-2 border-ink bg-paper">
+                      <img
+                        src={photo.src}
+                        alt={photo.alt}
+                        loading="lazy"
+                        className="aspect-[4/3] w-full object-cover"
+                      />
+                    </div>
                   ))}
                 </div>
               )}
-              {a.externalLink && (
-                <a href={a.externalLink} target="_blank" rel="noopener noreferrer" className="px-btn mt-6 !text-[10px] !py-3">
-                  {a.linkText ?? 'LINK'} <ArrowUpRight size={14} />
-                </a>
+
+              {ach.externalLink && (
+                <div className="mt-7">
+                  <motion.a
+                    href={ach.externalLink}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    whileHover={{ y: -2 }}
+                    whileTap={{ y: 2, scale: 0.96 }}
+                    transition={SPRING_BOUNCE}
+                    className="toy-btn-secondary"
+                  >
+                    <span>{ach.linkText ?? '掲載ページを見る'}</span>
+                    <ArrowUpRight size={16} />
+                  </motion.a>
+                </div>
               )}
             </div>
-          </Reveal>
-        ))}
-      </div>
-    </section>
+          ))}
+        </div>
+      </section>
 
-    {/* Quest log */}
-    <section className="mb-20">
-      <SectionLabel no="04" title="QUEST LOG" />
-      <div className="flex flex-col gap-4">
-        {timelineData.map((t) => {
-          const current = t.badge === 'Current';
-          return (
-            <Reveal key={t.period + t.title}>
-              <div className="px-box grid grid-cols-12 gap-x-4 gap-y-2 p-4 sm:p-5">
-                <p className={`px-label col-span-12 sm:col-span-3 ${current ? 'text-coin blink' : 'text-lime'}`}>
-                  {current ? '\u25B6 NOW' : '\u2713 CLEAR'} <span className="ml-2 font-mono text-xs text-muted">{t.period}</span>
-                </p>
-                <div className="col-span-12 sm:col-span-9">
-                  <h3 className="font-dot text-xl">{clean(t.title)}</h3>
-                  <p className="text-sm text-cyan">{t.subtitle}</p>
-                  <p className="mt-2 text-sm text-cream/80">{t.description}</p>
+      {/* Timeline (Scroll-driven line) */}
+      <section className="mb-24 sm:mb-32">
+        <SectionHeading title="これまでの歩み" />
+        <div ref={timelineRef} className="relative pl-8 sm:pl-10">
+          <div className="absolute left-2.5 top-2 bottom-2 w-[2px] bg-ink/15" aria-hidden />
+          {!reduce && (
+            <motion.div
+              aria-hidden
+              style={{ scaleY: lineScaleY, originY: 0 }}
+              className="absolute left-2.5 top-2 bottom-2 w-[2px] bg-cobalt"
+            />
+          )}
+
+          <div className="space-y-10">
+            {timelineData.map((item) => {
+              const isCurrent = item.badge === 'Current';
+              return (
+                <div key={item.period + item.title} className="relative">
+                  <span
+                    aria-hidden
+                    className={`absolute -left-[29px] sm:-left-[37px] top-1.5 h-4 w-4 rounded-full border-2 border-ink ${isCurrent ? 'bg-tangerine' : 'bg-surface'
+                      }`}
+                  />
+                  <p className="text-xs font-bold text-cobalt">{item.period}</p>
+                  <h3 className="h-3-craft mt-1 text-ink">{cleanEmoji(item.title)}</h3>
+                  <p className="mt-1 text-sm font-medium text-muted">{item.subtitle}</p>
+                  <p className="mt-2 max-w-[60ch] text-base text-ink/85">{item.description}</p>
                 </div>
-              </div>
-            </Reveal>
-          );
-        })}
-      </div>
-    </section>
+              );
+            })}
+          </div>
+        </div>
+      </section>
 
-    {/* Walkthrough */}
-    <section>
-      <SectionLabel no="05" title="WALKTHROUGH" />
-      <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
-        {workflowDetailedSteps.map((s) => (
-          <Reveal key={s.step}>
-            <div className="px-box h-full p-5">
-              <p className="px-label text-coin">STEP {s.step}</p>
-              <h3 className="mt-3 font-dot text-xl">{s.title}</h3>
-              <p className="mt-1 text-sm text-muted">{s.subtitle}</p>
+      {/* Process */}
+      <section>
+        <SectionHeading title="制作の進め方" />
+        <div className="grid grid-cols-1 gap-8 md:grid-cols-2">
+          {workflowDetailedSteps.map((step, idx) => (
+            <div key={step.step} className="border-t-2 border-ink pt-5">
+              <span className="inline-flex h-7 w-7 items-center justify-center rounded-full border-2 border-ink bg-paper text-xs font-bold text-ink">
+                {idx + 1}
+              </span>
+              <h3 className="h-3-craft mt-3 text-ink">{step.title}</h3>
+              <p className="mt-1 text-sm font-medium text-cobalt">{step.subtitle}</p>
+              <p className="mt-3 max-w-[54ch] text-sm leading-relaxed text-muted">
+                {step.description}
+              </p>
             </div>
-          </Reveal>
-        ))}
-      </div>
-    </section>
-  </div>
-);
-
-
-
-
+          ))}
+        </div>
+      </section>
+    </div>
+  );
+};

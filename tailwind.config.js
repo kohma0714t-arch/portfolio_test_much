@@ -4,20 +4,20 @@ export default {
   theme: {
     extend: {
       colors: {
-        night: '#0B0B1A',
-        panel: '#16162B',
-        panel2: '#222247',
-        cream: '#F4F1DE',
-        coin: '#FFD93B',
-        cyan: '#3DE8FF',
-        pink: '#FF4D8D',
-        lime: '#5CFF7A',
-        muted: '#9A9AC4',
+        paper: '#FBF7EF',
+        surface: '#FFFFFF',
+        ink: '#17161B',
+        muted: '#5E5A64',
+        cobalt: '#2455FF',
+        tangerine: '#FF6B2C',
       },
       fontFamily: {
-        sans: ['Noto Sans JP', 'system-ui', 'sans-serif'],
-        px: ['"Press Start 2P"', 'DotGothic16', 'monospace'],
-        dot: ['DotGothic16', 'Noto Sans JP', 'monospace'],
+        sans: ['"Noto Sans JP"', '"Bricolage Grotesque"', 'system-ui', 'sans-serif'],
+        display: ['"Bricolage Grotesque"', '"Noto Sans JP"', 'system-ui', 'sans-serif'],
+      },
+      boxShadow: {
+        craft: '3px 3px 0 0 #17161B',
+        'craft-lg': '5px 5px 0 0 #17161B',
       },
     },
   },

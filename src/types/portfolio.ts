@@ -15,6 +15,16 @@ export interface WorkItem {
   status: 'published' | 'coming-soon';
   iconImage?: string;
   screenshotImage?: string;
+  secondaryImage?: {
+    src: string;
+    alt: string;
+    caption?: string;
+  };
+  galleryImages?: {
+    src: string;
+    alt: string;
+    caption?: string;
+  }[];
   qrCodeImage?: string;
   accentColor: 'pop-blue' | 'pop-orange' | 'pop-mint';
   period?: string;

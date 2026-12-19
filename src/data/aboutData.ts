@@ -1,4 +1,4 @@
-﻿import { TimelineItem } from '../types/portfolio';
+import { TimelineItem } from '../types/portfolio';
 
 export const coreValues = [
   {
@@ -33,22 +33,6 @@ export const timelineData: TimelineItem[] = [
       'アルゴリズム、データ構造、C言語など基礎を学びつつ、React NativeやTypeScriptによるアプリ開発の独学を開始。',
   },
   {
-    period: '2025.11',
-    title: 'UniTime 開発',
-    subtitle: '学生生活の課題を解決する時間割アプリ',
-    description:
-      '大学の複雑な講義・教室管理を効率化するReact Nativeアプリを企画・開発。UI/UXデザインをHIGベースで設計。',
-    badge: 'Mobile App',
-  },
-  {
-    period: '2026.01',
-    title: 'Study Stack 開発',
-    subtitle: '忘却曲線を味方にする反復学習アプリ',
-    description:
-      '苦手カードの自動優先表示ロジックを搭載したカード学習アプリを開発。実機での快適なスワイプ操作を追求。',
-    badge: 'Mobile App',
-  },
-  {
     period: '2026.07',
     title: 'ハッカソン 優秀賞 受賞',
     subtitle: '生成AI Procthon 2026 チーム「岡山ゴミ箱探検隊」',
@@ -58,11 +42,34 @@ export const timelineData: TimelineItem[] = [
   },
   {
     period: '2026.10',
-    title: 'ポートフォリオ v3 制作',
-    subtitle: 'ミニマル × エディトリアルUI',
+    title: 'DatePlanner 開発',
+    subtitle: 'ハッカソン初のチームリーダーとして48時間でAIサービスを制作',
     description:
-      '自身の開発ストーリーと制作物をより魅力的に伝えるため、階層構造を持つモダンなポートフォリオを構築。',
+      '玉野・渋川エリアのデートコースをGemini AIが提案するWebアプリを企画・開発。役割分担とタスク設計を主導。',
+    badge: 'Web',
+  },
+  {
+    period: '2026.11 - 12',
+    title: 'Stack 開発・LT発表',
+    subtitle: 'タスクと学びが一冊の本になって積み上がるモバイルアプリ',
+    description:
+      'Expo・React Native・Zustand・Zodを用い、作業机の栞と3つの製本モードを備えた内省型タスク管理アプリを設計・実装。',
+    badge: 'Mobile App',
+  },
+  {
+    period: '2026.12',
+    title: 'アストラル・クロニクル 開発',
+    subtitle: '縦画面リアルタイムCTハック＆スラッシュRPG',
+    description:
+      'HTML5 2D Canvas・React・Cloudflare Workers・Supabaseを組み合わせ、スキル連携・ガード駆け引き・装備厳選を備えたWebゲームを開発。',
+    badge: 'Game',
+  },
+  {
+    period: '2026.12',
+    title: 'ポートフォリオ刷新',
+    subtitle: 'Paper & Toybox：シンプルと遊び心の両立',
+    description:
+      '自身の開発ストーリーと制作物をより直感的に伝えるため、余白を活かした紙面にスプリング物理のインタラクションを融合したサイトへ刷新。',
     badge: 'Current',
   },
 ];
-
